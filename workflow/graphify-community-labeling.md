@@ -2,7 +2,7 @@
 title: Graphify Community Labeling (LLM-assisted)
 tags: [workflow, graphify, tool]
 created: 2026-04-24
-updated: 2026-04-30
+updated: 2026-05-22
 status: active
 type: workflow
 scope: tool
@@ -124,7 +124,23 @@ to_canvas(G, communities, f'{OBSIDIAN_DIR}/graph.canvas',
 
 Set `OBSIDIAN_DIR` to `~/vault/graphify/<your-project>` (or whatever path you pass to `--obsidian-dir`). Wipe its contents before regeneration to avoid stale notes from earlier runs.
 
-### 3a. Do NOT mirror `GRAPH_REPORT.md` or `graph.json`
+### 3a. Mirror is gitignored — not committed to the vault
+
+`graphify/*/` is listed in the vault `.gitignore`. The per-node `.md`
+files and `_COMMUNITY_*.md` notes in `graphify/<project>/` are **not
+tracked in git**. Rationale: every pipeline commit triggers a rebuild
+that produces 100–400 modified files in the mirror, creating large noisy
+diffs with no recovery value — the notes are always rebuildable from
+`graphify-out/graph.json` and `.graphify_labels.json`.
+
+The per-subdir ignore form (`graphify/*/` rather than `graphify/`) lets
+you track top-level signal files such as `<project>/graphify-out/LABELS_STALE`
+if you choose to surface drift through git.
+
+After a fresh clone, the mirror directories will be absent. See
+[[vault-setup-from-clone]] §6 for the rebuild command.
+
+### 3b. Do NOT mirror `GRAPH_REPORT.md` or `graph.json`
 
 These two files are emitted to `graphify-out/` (the source of truth) and must **not** be copied or left in `OBSIDIAN_DIR`. Reasons:
 
@@ -148,7 +164,7 @@ No need to re-derive member lists by hand — the hook keeps them in sync.
 
 - `ls graphify/<project>/ | grep '^_COMMUNITY_' | wc -l` should equal the community count
 - No `_COMMUNITY_Community N.md` files should remain — all should have semantic names
-- `ls graphify/<project>/ | grep -E '^(GRAPH_REPORT\.md|graph\.json)$'` must return nothing (per step 3a)
+- `ls graphify/<project>/ | grep -E '^(GRAPH_REPORT\.md|graph\.json)$'` must return nothing (per step 3b)
 
 ## Scope
 

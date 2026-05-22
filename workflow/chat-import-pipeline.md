@@ -2,7 +2,7 @@
 title: Chat Import Pipeline
 tags: [workflow, claude, chat-import, sync]
 created: 2026-04-24
-updated: 2026-04-28
+updated: 2026-05-22
 status: active
 type: workflow
 scope: vault
@@ -46,6 +46,21 @@ Skills and `CLAUDE.md` are shared across profiles via symlinks to `~/dotfiles/cl
 ```
 
 Each profile's `skills/` and `CLAUDE.md` are symlinks to this location. To add or update a skill, edit `~/dotfiles/claude/skills/` — all profiles pick it up immediately.
+
+## Deduplication
+
+`claude-extract --all` re-exports **every** session on every sync run — it has no "only new sessions" mode. Without a guard this produces thousands of duplicate files in `chats/code/` (one per sync cycle per profile).
+
+`claude_to_obsidian.py` prevents this with a **content-hash ledger** at `chats/code/.imported_hashes`:
+
+1. On startup, the script loads the set of MD5 hashes of all previously imported raw export files.
+2. Before processing each file, the raw bytes are hashed. If the hash is already in the ledger the file is **skipped** (and deleted if `--move` is active, so it does not accumulate in the export dir).
+3. On success, the new hash is appended to the in-memory set.
+4. After the full run, the updated set is persisted back to the ledger.
+
+The hash is computed on the **raw** export content before frontmatter is injected, so it is stable across runs regardless of the `updated:` timestamp in the generated YAML.
+
+The ledger file is gitignored along with the rest of `chats/`.
 
 ## Git tracking and recovery
 
