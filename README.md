@@ -162,14 +162,16 @@ vault/
 │   ├── code/                 # Imported Claude Code sessions
 │   └── web/                  # Imported Claude Web sessions
 │
-├── graphify/                 # Auto-generated, GIT-IGNORED
-│   └── data-pipeline/        # Per-project mirror of graphify export
+├── graphify/                 # Per-subdir GIT-IGNORED (graphify/*/)
+│   └── data-pipeline/        # Per-project mirror — rebuilt by post-commit hook
 │
 └── data-pipeline/            # Dummy project working copy (replace with yours)
     └── CLAUDE.md             # Project-level instructions
 ```
 
-`chats/` and `graphify/` are excluded from git via `.gitignore` — they are auto-generated and would create noisy commits. Only deliberately authored content (`permanent/`, `references/`, `workflow/`, `templates/`, `logs/`, `fleeting/`) is tracked.
+`chats/` and the per-project mirrors under `graphify/*/` are excluded from git via `.gitignore` — they are auto-generated on every session/commit and would create large noisy diffs (100–400 modified files per pipeline commit, in the graphify case). The per-subdir form leaves room for top-level signal files such as `<project>/graphify-out/LABELS_STALE` to be tracked if you choose to surface community-label drift through git. Only deliberately authored content (`permanent/`, `references/`, `workflow/`, `templates/`, `logs/`, `fleeting/`) is tracked.
+
+Recovery after a fresh clone (rebuilding the graphify mirror, restoring graph-view filters, installing community plugins): see `workflow/vault-setup-from-clone.md`.
 
 ---
 
@@ -430,7 +432,14 @@ A typical week then layers on:
 
 ## Adapting the template to your project
 
-1. Replace the `data-pipeline/` folder with your project (or remove it and add yours as a git submodule).
+1. Replace the `data-pipeline/` folder with your project (or remove it and add yours as a git submodule). For multi-project vaults, the recommended convention is a `projects/` subfolder with one submodule per project:
+
+   ```bash
+   mkdir projects
+   git submodule add <your-repo-url> projects/<your-project>
+   ```
+
+   Keep the graphify mirror at the vault root (`graphify/<your-project>/`) regardless of where the source lives — the mirror path is decoupled from the source path by `--obsidian-dir`.
 2. Edit `permanent/data-pipeline.md` (the project-index) to describe your project. Rename the file with `git mv`.
 3. Edit the project's `CLAUDE.md`:
    - Stack and entry points
