@@ -1,26 +1,31 @@
 # Vault — Instructions for Claude Code
 
 ## What is this vault
-Centralised knowledge base for all your projects. Persistent memory across sessions.
+Centralized knowledge base for all projects.
+Persistent memory across sessions.
 
 ## Project stacks
-List each project subfolder and its stack here. Example:
-- Project `data-pipeline`: `<your stack — e.g. Python + Postgres>`
+- Project data-pipeline: `<your stack>` (dummy example; replace with your projects)
+
+## Protected data
+- Raw sensitive inputs live in one protected folder (`~/protected/` in the example user-level config): every read there asks the user first. Never copy, link or route around it.
+
+**This vault is notes-only.** The project code repos live *outside* the vault (for example `~/projects/<name>`). The vault keeps only knowledge notes; each code repo has its own `CLAUDE.md` (example: `data-pipeline/CLAUDE.md`).
 
 ## Workflow Rules and Description
 
-The `workflow/` folder contains conventions used across projects.
+Folder workflow/ contains instructions related to workflow across projects.
 
-**Full taxonomy and conventions:** [[note-type-taxonomy]] — authoritative source for note types, mandatory fields, status values, tagging, and linking standards. Read it before creating any note.
+**Overview:** [[workflow-wiki]] is the entry point to how the Claude and vault workflow works (session cycle, where knowledge goes, instruction layers, agents and skills, guardrails, upkeep). It summarises and links; the rules stay in the notes it points to.
 
-Rules for importing chats into Obsidian: [[chat-import-pipeline]].
+**Full taxonomy and conventions:** [[workflow/note-type-taxonomy]] — authoritative source for note types, mandatory fields, status values, tagging, and linking standards. Read it before creating any note.
 
-Instructions for the graphify skill: [[graphify-community-labeling]] and [[graphify-parser-patches]].
+Graphify output stays in each code repo's `graphify-out/`; the vault keeps no mirror of it. Labelling rules are in [[graphify-community-labeling]] and [[graphify-parser-patches]].
 
-CLAUDE.md vs vault notes — division of labour: [[claude-md-vs-vault-notes]].
+The vault is linted by `scripts/lint_vault.py` (frontmatter, `type`, broken wikilinks, `file:line` in technical and decision notes). A post-commit hook runs it on the files each commit touches and only reports; install it with `ln -sf ../../scripts/hooks/post-commit .git/hooks/post-commit`.
 
 ### Note creation (summary)
-- Use wikilinks: `[[note-name]]` (not markdown links)
+- Use wikilinks: [[note-name]] (not markdown links)
 - Mandatory YAML frontmatter on every note — use a template from `templates/`
 - Filenames in kebab-case: `auth-flow.md`, not `Auth Flow.md`
 - 1 concept per permanent note (atomicity)
@@ -37,7 +42,10 @@ CLAUDE.md vs vault notes — division of labour: [[claude-md-vs-vault-notes]].
 | `literature` | `references/` | One note per paper |
 | `workflow` | `workflow/` | Vault conventions and meta-decisions |
 | `fleeting` | `fleeting/` | Low-friction dump for TODOs, ideas, open questions — minimal frontmatter, retired within ~14 days |
-| `session-log` | `logs/` | Session records — not permanent notes |
+| `record` | `records/` | Dated, immutable record of one change that introduces a rule the project CLAUDE.md points at (ADR-style); not for changes without a rule; not read by `/pickup` |
+| `bug-pattern` | `patterns/` | One recurring class of bug: how it shows, instances, guard, coverage; written by the `bug-pattern` agent |
+| `handoff` | `handoff/` | A note one session writes for another: the project's current state (`kind: state`, overwritten by `/save`) or the plan for one piece of work (`kind: plan`) |
+| `session-log` | `logs/` | Session records, disposable; headline results go to the project's results ledger (`permanent/<project>-results-ledger.md`) |
 
 ### Never do
 - Don't delete notes without asking
@@ -47,58 +55,7 @@ CLAUDE.md vs vault notes — division of labour: [[claude-md-vs-vault-notes]].
 
 ## Session Commands
 
-### /resume
-When you receive this command:
-1. Read the most recent day's session logs in `logs/`.
-2. Read decision notes in `permanent/` for the current project — filter by `type: decision` and `project:` matching the project named in the project's `CLAUDE.md`.
-3. List `fleeting/` (titles + `created` dates only — do NOT read full bodies unless asked). Surface count, oldest entry, and any note older than 14 days. Read body on demand.
-4. Count files in `chats/code/`. If the count exceeds **500**, surface this as a flag and remind the user that a chat-folder sweep is due (see `/save` step 7a). Do not act unless asked.
-5. Check for `<project>/graphify-out/LABELS_STALE` for the active project. If it exists, surface its contents as a flag: graphify community labels drifted since the last commit and a relabel pass is needed.
-6. Summarise current state and what's left to do; flag stale fleeting notes for retirement.
+Saving and picking a project up again are user-level skills in `~/dotfiles/claude/skills/` (example in `dotfiles/claude/`), shared by every project and profile.
 
-### /save
-When you receive this command:
-1. Create a session log at `logs/YYYY-MM-DD-description.md` recording what was done, decisions made, pending items, with wikilinks to created/modified notes.
-2. Ask whether any in-flight ideas or TODOs should land in `fleeting/` before committing.
-3. Sweep `fleeting/` for retirement candidates (`created` > 14 days). For each, propose:
-   - **Promote** → rewrite frontmatter using a `templates/` file, `git mv` to `permanent/` (or `references/` / `workflow/`).
-   - **Archive** → `git mv` to `fleeting/archive/` (kept as a record of an idea not pursued).
-   - **Delete** → if done or stale.
-4. **Current session chat.** Ask the user whether to keep or delete the chat note for the current session (if one exists in `chats/code/`). Default: delete, since the session log captures the durable knowledge. Confirm before deleting.
-5. Chat folder maintenance:
-   a. **Size-triggered sweep (any /save).** Count files in `chats/code/`. If the count exceeds **500**, propose a mid-depth sweep: deduplicate by content hash, mine the unique chats for atomic ideas/TODOs/open questions worth landing as fleeting notes (per [[chat-import-pipeline]] §Mining), then delete the folder contents. Confirm with the user before deleting.
-   b. **Age-triggered prune (every 10th /save).** Prompt about chat history pruning: list `chats/code/*.md` older than 30 days and ask whether to delete. Confirm before deleting.
-   c. Chats are git-ignored. **Recovery after deletion requires re-running `claude-extract`** against per-profile session storage — the export folder `~/claude-exports/code/` is intentionally emptied by the sync (`--move`), so the vault's `chats/code/` is the only persistent copy.
-6. Run `git status` and surface anything unexpected (uncommitted changes outside the vault notes — dirty submodule pointers, stray files) and confirm before staging.
-7. Run `git commit` and `git push`.
-
-## Chat Import Pipeline
-
-### Structure
-- `chats/code/` → imported Claude Code conversations
-- `chats/web/` → imported Claude Web/App conversations
-- All chats get `type: chat` frontmatter and a `chat-import` tag
-
-### Filter in Graph View
-- `tag:chat-import` → chats only
-- `-path:chats` → hide chats
-
-### Mining chats into fleeting notes
-The import is automatic; turning chats into vault knowledge is manual. Atomic ideas, TODOs, and open questions land in `fleeting/` with the 3-field frontmatter from `templates/fleeting.md`. Full procedure (cluster heuristic for chunked exports, promotion path, retirement) in [[chat-import-pipeline]].
-
-## Graphify (Codebase Maps)
-
-### Structure
-- `graphify/<project>/` → knowledge graph mirror for one project
-- Notes are auto-generated — do NOT edit manually
-
-### After every graph rebuild
-After any `/graphify` run or `graphify update` that changes community structure, label communities per [[graphify-community-labeling]]:
-1. Dump community membership and assign 2–5 word plain-language names
-2. Persist to `<project>/graphify-out/.graphify_labels.json` in the `{name, members}` schema
-3. Regenerate vault mirror with `to_obsidian(..., community_labels=labels)`
-4. Verify: zero `_COMMUNITY_Community N.md` files remain
-
-### In Graph View
-- Filter by `path:graphify` → only code nodes
-- Filter by `-path:graphify` → hide code nodes
+- **`/save`** runs the `save` skill: a session log in `logs/`, the project's state note in `handoff/`, then commit and push. Its arguments add steps: `decisions` (propose `decision` notes or `record`s), `fleeting` (dump in-flight ideas), `sweep` (retire fleeting notes older than 14 days: promote, archive or delete), `handoff` (write a plan note for pending work), `full` (`decisions`, `fleeting` and `sweep` together), `no-push` (commit without pushing).
+- **`/pickup`** runs the `pickup` skill (named so because `/resume` is a built-in Claude Code command). It reads the project's state note and open plan notes in `handoff/`, reports the repo and other sessions, and proposes a next step. Run in this vault, it reports housekeeping instead: `fleeting/` notes older than 14 days, and the findings of `scripts/lint_vault.py --summary`.

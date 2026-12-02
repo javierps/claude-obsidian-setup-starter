@@ -3,7 +3,7 @@ title: Project-level instructions for graphify
 tags:
   - workflow
 created: 2026-04-24
-updated: 2026-04-28
+updated: 2026-12-02
 status: active
 type: workflow
 scope: vault
@@ -27,7 +27,7 @@ Instructions on how to use skill graphify to build project-level graphs.
 - The graph is persistent — NO need to rebuild every session
 
 ### After re-clustering: label communities
-`graphify cluster-only` emits generic `Community N` names. After any re-cluster, follow [[graphify-community-labeling]] (in the vault's `workflow/` folder) to assign 2–5 word semantic labels, persist them to `graphify-out/.graphify_labels.json`, and regenerate the Obsidian vault + `graph.html` + `graph.canvas` with `community_labels=` passed through.
+`graphify cluster-only` emits generic `Community N` names. After any re-cluster, follow [[graphify-community-labeling]] (in the vault's `workflow/` folder) to assign 2–5 word semantic labels, persist them to `graphify-out/.graphify_labels.json`, and regenerate `graph.html` with `community_labels=` passed through. Graphify output stays in the code repo; the vault keeps no mirror of it.
 
 ### Do NOT
 - Don't manually modify files inside `graphify-out/`

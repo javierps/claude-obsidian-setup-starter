@@ -2,7 +2,7 @@
 title: Graphify Community Labeling (LLM-assisted)
 tags: [workflow, graphify, tool]
 created: 2026-04-24
-updated: 2026-05-22
+updated: 2026-12-02
 status: active
 type: workflow
 scope: tool
@@ -35,8 +35,8 @@ The `members` list is what makes the name survive a re-cluster — `cid` is vola
 ## Rationale
 
 - `graphify cluster-only <path>` only emits `labels = {cid: f"Community {cid}"}` — no LLM call (see `graphify/__main__.py` L1329 in the pipx venv).
-- Labels are **not** persisted inside `graph.json`; they live in `graphify-out/.graphify_labels.json` and are applied at export time via the `community_labels=` parameter of `to_obsidian`, `to_canvas`, and `to_html`.
-- Without labels, the vault's community overview notes become `_COMMUNITY_Community 0.md` etc., which defeats the purpose of the graph-as-navigation-index (see [[claude-md-vs-vault-notes]]).
+- Labels are **not** persisted inside `graph.json`; they live in `graphify-out/.graphify_labels.json` and are applied at export time via the `community_labels=` parameter of `to_html`.
+- Without labels, `graph.html` and `GRAPH_REPORT.md` show `Community 0`, `Community 1`, which defeats the purpose of the graph as a navigation index (see [[project-level-graphify-instructions]]).
 - Without **member-keyed** labels, every re-cluster silently shuffled the cid→name mapping (incident on 2026-04-29: nearly all 29 community names had drifted from their content over a few days of post-commit-hook rebuilds). Member-keyed labels + Jaccard carry-forward in the hook prevent this.
 
 ## How re-clustering is handled (automatic)
@@ -49,7 +49,7 @@ This avoids spurious re-clusterings — and the accompanying community-drift war
 
 ### What happens on a triggered rebuild
 
-The project post-commit hook (installed from `scripts/post-commit-graphify` into `<your-project>/.git/hooks/post-commit`) does the following on every rebuild:
+A post-commit hook in the project repo (not shipped with this template; write one for your project) can do the following on every rebuild:
 
 1. Re-clusters the graph.
 2. For each new community `C_new`, computes Jaccard similarity against every old community's `members` list.
@@ -57,7 +57,6 @@ The project post-commit hook (installed from `scripts/post-commit-graphify` into
 4. Communities with no qualifying old match are named `Community <cid> (new)`.
 5. Communities matched at `J < 1.0` keep their old name **and** are reported on stderr as `WARN: N communities drifted; relabel pass needed`.
 6. Refreshed `{name, members}` written back to `.graphify_labels.json` so next run starts from current membership.
-7. Vault mirror at `~/vault/graphify/<project>/` (overridable via `GRAPHIFY_VAULT_MIRROR`) wiped and regenerated via `to_obsidian` + `to_canvas` with the carried-forward labels.
 
 What survives automatically: **pure cid shuffles** (J=1.0, silent), **small membership churn** (J ≥ 0.5, name carries with warning), **community splits** (the half with ≥0.5 overlap inherits the parent name; the other half is flagged `(new)`), **disappearances** (orphan labels auto-pruned).
 
@@ -103,50 +102,20 @@ Avoid jargon or names that duplicate a single function label.
 Write `.graphify_labels.json` in the **`{name, members}` schema** (not the legacy flat `{cid: name}`):
 
 ```python
-from graphify.cluster import score_all
-from graphify.export import to_obsidian, to_canvas, to_html
+from graphify.export import to_html
 
 names = {0: "...", 1: "...", ...}                 # dict keyed by int community id
-cohesion = score_all(G, communities)
 
 rich = {str(cid): {'name': names[cid], 'members': sorted(communities[cid])}
         for cid in communities}
 open('graphify-out/.graphify_labels.json','w').write(json.dumps(rich, indent=2))
 
-# Pass a flat {cid: name} dict to the export functions
+# Pass a flat {cid: name} dict to the export function
 flat = {int(k): v['name'] for k, v in rich.items()}
 to_html(G, communities, 'graphify-out/graph.html', community_labels=flat)
-n = to_obsidian(G, communities, OBSIDIAN_DIR,
-                community_labels=flat, cohesion=cohesion)
-to_canvas(G, communities, f'{OBSIDIAN_DIR}/graph.canvas',
-          community_labels=flat)
 ```
 
-Set `OBSIDIAN_DIR` to `~/vault/graphify/<your-project>` (or whatever path you pass to `--obsidian-dir`). Wipe its contents before regeneration to avoid stale notes from earlier runs.
-
-### 3a. Mirror is gitignored — not committed to the vault
-
-`graphify/*/` is listed in the vault `.gitignore`. The per-node `.md`
-files and `_COMMUNITY_*.md` notes in `graphify/<project>/` are **not
-tracked in git**. Rationale: every pipeline commit triggers a rebuild
-that produces 100–400 modified files in the mirror, creating large noisy
-diffs with no recovery value — the notes are always rebuildable from
-`graphify-out/graph.json` and `.graphify_labels.json`.
-
-The per-subdir ignore form (`graphify/*/` rather than `graphify/`) lets
-you track top-level signal files such as `<project>/graphify-out/LABELS_STALE`
-if you choose to surface drift through git.
-
-After a fresh clone, the mirror directories will be absent. See
-[[vault-setup-from-clone]] §6 for the rebuild command.
-
-### 3b. Do NOT mirror `GRAPH_REPORT.md` or `graph.json`
-
-These two files are emitted to `graphify-out/` (the source of truth) and must **not** be copied or left in `OBSIDIAN_DIR`. Reasons:
-
-- `to_obsidian` regenerates the per-node and `_COMMUNITY_*` notes on every run, but historically did **not** rewrite `GRAPH_REPORT.md` / `graph.json` if they were already present in the mirror — so any copy there silently goes stale across rebuilds (incident on 2026-04-28: mirrored `GRAPH_REPORT.md` was 4 days behind the source after a rebuild that didn't re-run `to_obsidian`).
-- The authoritative versions live at `<project>/graphify-out/GRAPH_REPORT.md` and `<project>/graphify-out/graph.json`. Read them there.
-- If a wipe-then-regenerate cycle ever produces them in `OBSIDIAN_DIR`, delete them immediately after step 3. The post-commit hook handles this automatically.
+Graphify output stays in the code repo's `graphify-out/`. The vault keeps no mirror of the graph: a per-node mirror of a code repo in the vault produces thousands of generated notes and large diffs on every rebuild, and is rarely read.
 
 ## Procedure — partial relabel (the common case)
 
@@ -156,19 +125,17 @@ When the hook reports `WARN: N communities drifted; relabel pass needed`:
 2. Dump membership for *only* the flagged cids (modify the loop in step 1 above to filter `cid in flagged`).
 3. Decide for each flagged community whether the carried name is still right (low Jaccard but still semantically the same community), or whether it needs a fresh 2–5 word name.
 4. Edit `.graphify_labels.json` directly: change the `name` field for the flagged cids; leave their `members` list as-is (the hook will overwrite it on the next rebuild).
-5. Regenerate the vault mirror and HTML by running step 3 above, **or** simply trigger the hook by making any commit.
+5. Regenerate the HTML by running step 3 above, **or** trigger the hook by making any commit.
 
 No need to re-derive member lists by hand — the hook keeps them in sync.
 
 ## Verify
 
-- `ls graphify/<project>/ | grep '^_COMMUNITY_' | wc -l` should equal the community count
-- No `_COMMUNITY_Community N.md` files should remain — all should have semantic names
-- `ls graphify/<project>/ | grep -E '^(GRAPH_REPORT\.md|graph\.json)$'` must return nothing (per step 3b)
+- `python3 -c "import json; d=json.load(open('graphify-out/.graphify_labels.json')); print(sum(v['name'].startswith('Community ') for v in d.values()))"` prints `0`: every community has a plain-language name.
 
 ## Scope
 
-Applies to every graphify-maintained project subfolder under `graphify/` in this vault.
+Applies to every code repo with a `graphify-out/` folder.
 
 - **Initial `/graphify` setup** → full relabel procedure.
 - **Every pipeline commit** → post-commit hook runs the automatic carry-forward; LLM only intervenes if stderr reports `WARN: ... drifted; relabel pass needed`. Scratchpad and notebook commits do not trigger the hook.
@@ -176,4 +143,5 @@ Applies to every graphify-maintained project subfolder under `graphify/` in this
 
 ## Related
 
-- [[claude-md-vs-vault-notes]] — why the vault mirror matters as a navigation layer
+- [[project-level-graphify-instructions]] — the 3-layer query rule
+- [[graphify-parser-patches]] — R and Stan extractors

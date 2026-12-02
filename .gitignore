@@ -1,14 +1,3 @@
-# Auto-generated — not permanent knowledge
-chats/
-
-# Auto-generated graphify mirror — rebuilt by the post-commit hook;
-# not committed because the notes are always rebuildable and create
-# large noisy diffs. Per-subdir form lets top-level signal files
-# (e.g. <project>/graphify-out/LABELS_STALE surfaced via /resume) be
-# tracked if you choose. Recovery after a fresh clone: see
-# [[workflow/vault-setup-from-clone]] §6.
-graphify/*/
-
 # Tooling junk
 **/__pycache__/
 *.Rhistory

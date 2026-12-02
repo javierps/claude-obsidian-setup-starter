@@ -17,9 +17,9 @@ every upgrade.
 ## Convention
 
 The R and Stan AST extractors used by `/graphify` live at
-[[graphify-patches/extractors.py]], not inside the distributed graphifyy
-package. A small applicator at [[graphify-patches/apply.py]] (with a shell
-wrapper [[graphify-patches/apply.sh]]) injects them into the installed
+[[workflow/graphify-patches/extractors.py]], not inside the distributed graphifyy
+package. A small applicator at [[workflow/graphify-patches/apply.py]] (with a shell
+wrapper [[workflow/graphify-patches/apply.sh]]) injects them into the installed
 `graphify/extract.py` in three marker-bounded places:
 
 1. The `_DISPATCH` dict inside `extract()` — routes `.R`, `.r`, `.Rmd`,
@@ -36,7 +36,7 @@ marker-bounded region).
 
 **After every `pipx upgrade graphifyy` or `uv tool upgrade graphifyy`,
 re-run `workflow/graphify-patches/apply.sh`.** See
-[[graphify-patches/README|README]] for alias / cron options.
+[[workflow/graphify-patches/README|README]] for alias / cron options.
 
 ## Rationale
 
@@ -107,8 +107,8 @@ for f in ["analysis/stan/ode_inference_modular.stan", "notebooks/monitor_samplin
 Or delete all cache entries to force a full re-extraction (fast for code-only runs):
 `rm graphify-out/cache/*.json`
 
-See [[graphify-patches/README|graphify-patches/README.md]] for the full
-before/after and [[graphify-patches/extractors.py|extractors.py]] for the
+See [[workflow/graphify-patches/README|graphify-patches/README.md]] for the full
+before/after and [[workflow/graphify-patches/extractors.py|extractors.py]] for the
 implementation with an inline selftest.
 
 ## Examples
@@ -128,6 +128,6 @@ pipx upgrade graphifyy
 ## Related
 
 - [[note-type-taxonomy]] — vault rules this note follows
-- [[graphify-patches/README|graphify-patches/README]] — operational how-to
-- [[graphify-patches/extractors.py|extractors.py]] — improved parsers + selftest
-- [[graphify-patches/apply.py|apply.py]] — patch applicator
+- [[workflow/graphify-patches/README|graphify-patches/README]] — operational how-to
+- [[workflow/graphify-patches/extractors.py|extractors.py]] — improved parsers + selftest
+- [[workflow/graphify-patches/apply.py|apply.py]] — patch applicator
