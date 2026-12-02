@@ -1,0 +1,15 @@
+#!/bin/sh
+# Vault post-commit hook: lint the notes touched by the commit.
+# Reports only; never blocks (a post-commit hook cannot, and exits 0 anyway).
+# Install: ln -sf ../../scripts/hooks/post-commit .git/hooks/post-commit
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+[ -f "$ROOT/scripts/lint_vault.py" ] || exit 0
+GIT_DIR=$(git rev-parse --git-dir 2>/dev/null)
+[ -d "$GIT_DIR/rebase-merge" ] && exit 0
+[ -d "$GIT_DIR/rebase-apply" ] && exit 0
+OUT=$(python3 "$ROOT/scripts/lint_vault.py" --changed --limit 20 2>&1)
+case "$OUT" in
+  *" 0 findings"*) ;;
+  *) printf '%s\n' "$OUT" >&2 ;;
+esac
+exit 0

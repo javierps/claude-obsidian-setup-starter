@@ -2,7 +2,7 @@
 title: CLAUDE.md vs Vault Notes — Division of Labour
 tags: [workflow, claude, zettelkasten]
 created: 2026-04-23
-updated: 2026-04-23
+updated: 2026-10-30
 status: active
 type: workflow
 scope: vault
@@ -16,14 +16,15 @@ CLAUDE.md files and vault notes serve different roles and should not duplicate e
 
 **CLAUDE.md files** (project and vault level) should contain:
 - Behavioural instructions (what Claude must or must not do)
-- Session commands (`/resume`, `/save`)
-- Critical invariants that must always be in context — things that break silently if forgotten (e.g. `omega_2 * 2` in boost-root models, Stan recompilation warning)
+- Pointers to the session skills (`/pickup`, `/save`; the skills themselves are user-level)
+- Critical invariants that must always be in context — things that break silently if forgotten (e.g. a unit conversion the model expects, a cache that must be invalidated after a change)
 - One-line pointers to where knowledge lives in the vault or graph
 - Quick-reference summaries where a navigation step would be wasteful for routine tasks
 
 **Vault permanent and workflow notes** should contain:
 - Architecture detail and design rationale
 - Decisions and their outcomes
+- Dated change history → `record` notes in `records/` (see [[workflow/note-type-taxonomy]]), never the project CLAUDE.md
 - Domain concepts that accumulate across projects
 - Conventions about the note-taking system itself
 
@@ -53,3 +54,4 @@ Write the permanent notes first. Refactor CLAUDE.md sections into pointers only 
 ## Related
 
 - [[workflow/note-type-taxonomy]] — full note type definitions and conventions
+- [[wiki-instruction-layers]] — overview of every layer of instructions

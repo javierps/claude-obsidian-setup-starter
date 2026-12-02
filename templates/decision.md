@@ -10,6 +10,8 @@ project:
 
 # {{title}}
 
+**Results seen before this choice: yes / no.** Say which results, if yes.
+
 ## Context
 
 What situation forced this decision. What was unknown or contested at the time.

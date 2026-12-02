@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "ask": [
+      "Read(~/protected/**)"
+    ],
+    "additionalDirectories": [
+      "~/vault"
+    ],
+    "allow": [
+      "Bash(git -C ~/vault *)",
+      "Edit(~/vault/**)"
+    ]
+  }
+}

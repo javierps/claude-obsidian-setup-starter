@@ -13,11 +13,9 @@ stack:
 
 One or two sentences on what this project is and why it exists.
 
-## Active state
+## State
 
-- **Production run**: 
-- **Best model**: 
-- **Next step**: 
+Current state and next step: `handoff/<project>-state.md` (overwritten by `/save`). Open plans: `handoff/` notes with `kind: plan`.
 
 ## Key technical notes
 
@@ -35,7 +33,7 @@ One or two sentences on what this project is and why it exists.
 
 ## Graph
 
-- [[graphify/project-name/]] — knowledge graph (code-only, R/Stan/bash)
+- `graphify-out/` in the code repo — knowledge graph (not mirrored in the vault)
 
 ## People
 
