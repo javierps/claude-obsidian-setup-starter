@@ -2,7 +2,7 @@
 title: "Wiki: agents and skills"
 tags: [workflow, wiki, claude-code, agents]
 created: "2026-12-02"
-updated: "2026-12-02"
+updated: "2026-12-08"
 status: active
 type: workflow
 scope: claude
@@ -33,6 +33,8 @@ A skill runs in the calling session and follows its instructions there. An agent
 | `plan-logic-critic` | opus | the scientific logic: unstated results changes, undefined thresholds, estimand moves, weakened convergence gates | read-only; run by `plan-review` |
 | `plan-validation-critic` | opus | whether the plan will show the science is right: recovery, known-answer cases, invariants, end-to-end run, stale fixtures | read-only; run by `plan-review` |
 | `bug-pattern` | sonnet | RECORD an instance after any fix that affected results (automatic); PROPOSE missing validation tests for a repo | writes only `patterns/*.md` in the vault; proposes tests, never writes them; never pushes |
+| `data-guardian` | sonnet | the only reader of the protected folder: structure and summaries of the files a brief names ([[wiki-guardrails]]) | Read only, each read approved by the user; never raw records; never edits, copies or moves |
+| `hpc-planner` | sonnet | a cluster submission plan from dry runs, config checks and read-only cluster checks | never submits, pushes, pulls or syncs; never starts a watcher |
 
 Model values are the `model:` lines in each agent file. Three critics with separate briefs catch more than one general reviewer: code, scientific logic and validation each need a different reading of the plan. The pattern catalogue they and `inference-review` draw on is in `patterns/` (one note per recurring bug, from [[templates/bug-pattern]]).
 

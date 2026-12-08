@@ -2,7 +2,7 @@
 title: "Wiki: the layers of instructions"
 tags: [workflow, wiki, claude, memory]
 created: "2026-12-02"
-updated: "2026-12-02"
+updated: "2026-12-08"
 status: active
 type: workflow
 scope: claude
@@ -17,7 +17,7 @@ Where an instruction or a fact is written so that it reaches the sessions that n
 | Layer | Path | Loaded | Holds |
 |---|---|---|---|
 | User-level CLAUDE.md | `~/dotfiles/claude/CLAUDE.md` | every session, every project, every profile | rules that hold everywhere: working style, numbers and claims, data and cluster, git, sessions and models, code style, the vault |
-| Style rules (optional) | `~/dotfiles/claude/rules/` (for example `r-style.md`) | when a file matching their `paths:` is touched | language style; none ship here |
+| Style rules (optional) | `~/dotfiles/claude/rules/` (for example `r-style.md`) | when a file matching their `paths:` is touched | language style; `r-style.md` and `bash-style.md` ship in `dotfiles/claude/rules/` |
 | Project CLAUDE.md | `<repo>/CLAUDE.md` | every session in that repo | project invariants that break silently if forgotten, and one-line pointers into the vault; adds to the user level, does not repeat it |
 | Vault notes | `~/vault` | on demand (a tool call), or by `/pickup` | knowledge: decisions, results, state and plans, records, patterns, concepts (see [[wiki-note-lifecycle]]) |
 | Auto-memory | `~/.claude*/projects/<project>/memory/` | its index, every session in that project and profile | feedback on how to work with the user, pointers to external resources, the odd gotcha with no vault home |
