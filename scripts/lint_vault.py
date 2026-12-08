@@ -35,7 +35,7 @@ except ImportError:  # keep the hook silent where PyYAML is missing
     sys.exit(0)
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {".git", ".obsidian", "chats", "graphify", "worktrees", "templates", "dotfiles",
+SKIP_DIRS = {".git", ".claude", ".obsidian", "chats", "graphify", "worktrees", "templates", "dotfiles",
              "node_modules", "__pycache__"}
 SKIP_PREFIXES = ("fleeting/archive/",)
 SKIP_FILES = {"CLAUDE.md", "README.md"}
