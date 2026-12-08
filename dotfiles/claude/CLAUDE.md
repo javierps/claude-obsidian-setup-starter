@@ -24,8 +24,8 @@ this file is loaded in every session. -->
 
 ## Data and cluster
 
-- The protected folder `~/protected/` holds raw, sensitive inputs: every read there asks me first (`settings.json` ask rule). Never copy, link or route around it, including through paths built inside R or Python.
-- Ask before any cluster (HPC) submission (`sbatch`, or any pipeline driver that submits). Show the dry run and wait for a yes. Read-only checks (`squeue`, `sacct`, logs, `git status`) need no ask.
+- The protected folder `~/protected/` holds raw, sensitive inputs. Every read there is refused outside `data-guardian`, whose reads ask me first (`settings.json` ask rule and the `guard_protected.sh` hook), and only the `data-guardian` agent reads it, returning structure and summaries, never raw records. Never copy, link or route around the gate, including through paths built inside R or Python.
+- Ask before any cluster (HPC) submission (`sbatch`, or any pipeline driver that submits). Prepare the plan with the `hpc-planner` agent, show the dry run, and wait for a yes. Read-only checks (`squeue`, `sacct`, logs, `git status`) need no ask.
 - Code reaches the cluster only through git: commit, push, then pull in a clean cluster checkout before submitting. Never `scp` or `rsync` code or configs into it; `rsync` only brings outputs back.
 - Long model fits run on the cluster, not on this machine. Locally, post-process existing fits, run the fast tests, or propose the config for a refit.
 
@@ -46,6 +46,7 @@ this file is loaded in every session. -->
 
 ## Code style
 
+- The R and bash style guide lives in `~/.claude/rules/` (`r-style.md`, `bash-style.md`) and loads when you touch a matching file.
 - Do not restyle code you were not asked to change.
 
 ## Knowledge vault

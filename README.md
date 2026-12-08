@@ -18,6 +18,8 @@ Derived from [lucasrosati/claude-code-memory-setup](https://github.com/lucasrosa
 | Session skills | `dotfiles/claude/skills/save`, `pickup` | `/pickup` briefs you on a project's state and open plans; `/save` writes the session log and state note and commits the vault |
 | Review skills and agents | `dotfiles/claude/skills/`, `agents/` | `/plan-review` (three critics review a plan before approval), `/inference-review`, `/number-audit`, and a `bug-pattern` agent that keeps the catalogue in `patterns/` |
 | User-level CLAUDE.md and settings | `dotfiles/claude/CLAUDE.md`, `settings.json` | Example rules for every project: numbers with sources, ask before cluster runs and protected reads, git and worktree discipline |
+| Guard layer | `dotfiles/claude/hooks/`, `agents/data-guardian.md`, `agents/hpc-planner.md` | PreToolUse hooks and the Bash sandbox gate the protected folder (only `data-guardian` reads it, with your approval) and cluster commands (`hpc-planner` prepares the plan, never submits) |
+| Style rules | `dotfiles/claude/rules/` | R and bash style guides, loaded when a matching file is touched |
 | Workflow wiki | `workflow/workflow-wiki.md` and six `workflow/wiki-*.md` pages | Overview of the session cycle, where knowledge goes, the instruction layers, agents and skills, guardrails, upkeep |
 | Graphify notes | `workflow/graphify-*.md`, `workflow/graphify-patches/` | Optional: the 3-layer query rule, community labelling that survives re-clustering, and R + Stan extractor patches for [graphify](https://pypi.org/project/graphifyy/) |
 
@@ -44,10 +46,10 @@ cd ~/vault
 ln -sf ../../scripts/hooks/post-commit .git/hooks/post-commit
 python3 scripts/lint_vault.py --summary
 
-# 3. Install the user-level layer (skills, agents, CLAUDE.md, settings.json)
+# 3. Install the user-level layer (skills, agents, hooks, rules, CLAUDE.md, settings.json)
 #    Read dotfiles/claude/README.md first: it backs up what is already in ~/.claude
 mkdir -p ~/dotfiles && cp -r ~/vault/dotfiles/claude ~/dotfiles/claude
-for f in CLAUDE.md settings.json skills agents; do
+for f in CLAUDE.md settings.json skills agents hooks rules; do
   [ -e ~/.claude/$f ] && mv ~/.claude/$f ~/.claude/$f.bak
   ln -s ~/dotfiles/claude/$f ~/.claude/$f
 done
@@ -110,8 +112,7 @@ vault/
 
 - **Removed:** the automatic chat-import pipeline (Stop hook, `claude_to_obsidian.py`, `chats/`) and the Obsidian mirror of graphify graphs (`graphify/`, `post-commit-graphify`). Both produced thousands of generated notes that were rarely read. Graphify output now stays in each code repo's `graphify-out/`.
 - **Replaced:** the `/save` and `/resume` prompts in the vault CLAUDE.md are now user-level skills, `/save` and `/pickup` (`/resume` is a built-in Claude Code command).
-- **Added:** the `handoff`, `record`, `bug-pattern` and `session-log` note types, the lint script and hook, the review skills and agents, and the workflow wiki.
-- **Not included yet:** PreToolUse guard hooks for the protected folder and cluster submissions; see `dotfiles/claude/README.md` and the guardrails page.
+- **Added:** the `handoff`, `record`, `bug-pattern` and `session-log` note types, the lint script and hook, the review skills and agents, the workflow wiki, and the guard layer (PreToolUse hooks, Bash sandbox, `data-guardian` and `hpc-planner` agents) with the R and bash style rules.
 
 ---
 

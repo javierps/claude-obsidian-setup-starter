@@ -8,7 +8,7 @@ Persistent memory across sessions.
 - Project data-pipeline: `<your stack>` (dummy example; replace with your projects)
 
 ## Protected data
-- Raw sensitive inputs live in one protected folder (`~/protected/` in the example user-level config): every read there asks the user first. Never copy, link or route around it.
+- Raw sensitive inputs live in one protected folder (`~/protected/` in the example user-level config). Every read there is refused outside the `data-guardian` agent, whose reads ask the user first (the `settings.json` ask rule and the `guard_protected.sh` hook); only that agent reads the folder, and it returns structure and summaries, never raw records. Never copy, link or route around the gate.
 
 **This vault is notes-only.** The project code repos live *outside* the vault (for example `~/projects/<name>`). The vault keeps only knowledge notes; each code repo has its own `CLAUDE.md` (example: `data-pipeline/CLAUDE.md`).
 

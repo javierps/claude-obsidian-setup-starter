@@ -1,7 +1,15 @@
 {
   "permissions": {
     "ask": [
-      "Read(~/protected/**)"
+      "Read(~/protected/**)",
+      "Bash(sbatch *)",
+      "Bash(srun *)",
+      "Bash(salloc *)",
+      "Bash(scp *)",
+      "Bash(rsync *)",
+      "Bash(git push *)",
+      "Bash(git -C * push *)",
+      "Bash(ssh *)"
     ],
     "additionalDirectories": [
       "~/vault"
@@ -9,6 +17,37 @@
     "allow": [
       "Bash(git -C ~/vault *)",
       "Edit(~/vault/**)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": {
+      "denyRead": [
+        "~/protected"
+      ]
+    }
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/guard_protected.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/guard_hpc.sh"
+          }
+        ]
+      }
     ]
   }
 }
